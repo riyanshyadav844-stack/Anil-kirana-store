@@ -79,7 +79,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="h-56 sm:h-72 lg:h-full lg:min-h-[320px] w-full rounded-2xl overflow-hidden border border-zinc-200 bg-[#F4F2EC]">
               {!heroImgFailed ? (
                 <img
-                  src="/src/assets/images/hero_kirana_store_1796697857569.jpg"
+                  src="./src/assets/images/hero_kirana_store_1796697857569.jpg"
                   alt="Aneel kerana stor — किराना सामान और ताज़ा राशन"
                   referrerPolicy="no-referrer"
                   onError={() => setHeroImgFailed(true)}

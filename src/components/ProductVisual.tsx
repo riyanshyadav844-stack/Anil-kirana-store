@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import { VisualPresetId } from '../types';
 
 const GENERATED_PRESET_PATHS: Partial<Record<VisualPresetId, string>> = {
-  'atta-rice': '/src/assets/images/product_atta_rice_1796697858081.jpg',
-  'mustard-oil': '/src/assets/images/product_mustard_oil_1796697858418.jpg',
-  'spices-masala': '/src/assets/images/product_spices_masala_1796697858085.jpg',
-  'tea-sugar': '/src/assets/images/product_tea_sugar_1796697858330.jpg',
-  'pulses-dal': '/src/assets/images/product_pulses_dal_1796697858639.jpg',
+  'atta-rice': './src/assets/images/product_atta_rice_1796697858081.jpg',
+  'mustard-oil': './src/assets/images/product_mustard_oil_1796697858418.jpg',
+  'spices-masala': './src/assets/images/product_spices_masala_1796697858085.jpg',
+  'tea-sugar': './src/assets/images/product_tea_sugar_1796697858330.jpg',
+  'pulses-dal': './src/assets/images/product_pulses_dal_1796697858639.jpg',
 };
 
 interface ProductVisualProps {

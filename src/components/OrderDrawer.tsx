@@ -203,7 +203,7 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
 
         {/* Drawer Footer */}
         {detailedItems.length > 0 && (
-          <div className="p-5 border-t border-zinc-200 bg-[#FAFAF8] space-y-3">
+          <div className="px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] border-t border-zinc-200 bg-[#FAFAF8] space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm text-zinc-600">अनुमानित कुल राशि</span>
               <span className="text-xl font-bold text-zinc-900 tabular-nums">

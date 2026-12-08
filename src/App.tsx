@@ -227,7 +227,7 @@ export default function App() {
 
       {/* Slim Mobile Bottom Sticky Order Bar (only shown when items added, well under 15% mobile height cap) */}
       {viewMode === 'store' && totalItems > 0 && (
-        <div className="sm:hidden fixed bottom-0 left-0 right-0 z-30 p-3 bg-white/95 backdrop-blur-md border-t border-zinc-200">
+        <div className="sm:hidden fixed bottom-0 left-0 right-0 z-30 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white/95 backdrop-blur-md border-t border-zinc-200">
           <button
             type="button"
             onClick={() => setIsCartOpen(true)}
