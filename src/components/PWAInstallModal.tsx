@@ -67,7 +67,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
       <div className="w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-2xl border border-zinc-200 shadow-xl max-h-[90vh] flex flex-col overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200">
           <div className="flex items-center gap-2.5">
-            <Smartphone className="w-5 h-5 text-emerald-700 shrink-0" />
+            <Smartphone className="w-5 h-5 text-[#2874F0] shrink-0" />
             <h2 id="install-modal-title" className="text-base font-bold text-zinc-900">
               ऐप डाउनलोड और Android APK विकल्प
             </h2>

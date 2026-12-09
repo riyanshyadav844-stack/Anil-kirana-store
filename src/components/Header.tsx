@@ -1,24 +1,47 @@
-import React from 'react';
-import { ShoppingBag } from 'lucide-react';
+import React, { useRef } from 'react';
+import { ShoppingCart } from 'lucide-react';
 import { STORE_INFO, ViewMode } from '../types';
 
 interface HeaderProps {
   viewMode: ViewMode;
+  isAdminUnlocked: boolean;
   onChangeView: (mode: ViewMode) => void;
+  onRequestAdminUnlock: () => void;
   cartCount: number;
   onOpenCart: () => void;
   onOpenInstall: () => void;
-  isInstalled: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   viewMode,
+  isAdminUnlocked,
   onChangeView,
+  onRequestAdminUnlock,
   cartCount,
   onOpenCart,
   onOpenInstall,
-  isInstalled,
 }) => {
+  const tapCountRef = useRef(0);
+  const tapTimerRef = useRef<number | null>(null);
+
+  const handleBrandTap = () => {
+    onChangeView('store');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    tapCountRef.current += 1;
+    if (tapTimerRef.current) {
+      window.clearTimeout(tapTimerRef.current);
+    }
+    if (tapCountRef.current >= 5) {
+      tapCountRef.current = 0;
+      onRequestAdminUnlock();
+      return;
+    }
+    tapTimerRef.current = window.setTimeout(() => {
+      tapCountRef.current = 0;
+    }, 1500);
+  };
+
   const handleNavAnchor = (sectionId: string) => {
     if (viewMode !== 'store') {
       onChangeView('store');
@@ -31,27 +54,24 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-[#FAFAF8]/95 backdrop-blur-md border-b border-zinc-200/80 pt-[env(safe-area-inset-top)]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
-        {/* Zone 1: Single-line Brand Wordmark */}
+    <header className="sticky top-0 z-30 bg-[#2874F0] text-white shadow-sm pt-[env(safe-area-inset-top)]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
+        {/* Zone 1: Single-line Brand Wordmark (5 taps also opens Shopkeeper PIN) */}
         <button
           type="button"
-          onClick={() => {
-            onChangeView('store');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          className="text-base sm:text-lg font-bold tracking-tight text-zinc-900 whitespace-nowrap shrink-0 text-left hover:text-emerald-800 transition-colors"
+          onClick={handleBrandTap}
+          className="text-lg sm:text-xl font-bold tracking-tight text-white whitespace-nowrap shrink-0 text-left hover:opacity-95 transition-opacity"
         >
           {STORE_INFO.name}
         </button>
 
-        {/* Zone 2: Clean single-line text navigation links */}
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-zinc-600">
+        {/* Zone 2: Clean customer navigation (+ owner tab ONLY when unlocked on shopkeeper device) */}
+        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-white/90">
           <button
             type="button"
             onClick={() => handleNavAnchor('catalog')}
-            className={`whitespace-nowrap shrink-0 py-1 transition-colors hover:text-zinc-900 ${
-              viewMode === 'store' ? 'text-zinc-900 underline underline-offset-4 decoration-emerald-700' : ''
+            className={`whitespace-nowrap shrink-0 py-1 transition-colors hover:text-white ${
+              viewMode === 'store' ? 'text-white underline underline-offset-4 decoration-[#FFE500] decoration-2' : ''
             }`}
           >
             सामान सूची
@@ -59,46 +79,54 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => handleNavAnchor('store-location')}
-            className="whitespace-nowrap shrink-0 py-1 transition-colors hover:text-zinc-900"
+            className="whitespace-nowrap shrink-0 py-1 transition-colors hover:text-white"
           >
             दुकान पता
           </button>
           <button
             type="button"
             onClick={onOpenInstall}
-            className="whitespace-nowrap shrink-0 py-1 transition-colors hover:text-zinc-900"
+            className="whitespace-nowrap shrink-0 py-1 transition-colors hover:text-white"
           >
             ऐप / APK
           </button>
-          <button
-            type="button"
-            onClick={() => onChangeView(viewMode === 'admin' ? 'store' : 'admin')}
-            className={`whitespace-nowrap shrink-0 py-1 transition-colors hover:text-zinc-900 ${
-              viewMode === 'admin' ? 'text-emerald-800 font-semibold underline underline-offset-4 decoration-emerald-700' : ''
-            }`}
-          >
-            रेट अपडेट
-          </button>
+          {isAdminUnlocked && (
+            <button
+              type="button"
+              onClick={() => onChangeView(viewMode === 'admin' ? 'store' : 'admin')}
+              className={`whitespace-nowrap shrink-0 py-1 transition-colors hover:text-white ${
+                viewMode === 'admin'
+                  ? 'text-[#FFE500] font-bold underline underline-offset-4 decoration-[#FFE500] decoration-2'
+                  : 'text-[#FFE500]'
+              }`}
+            >
+              सामान जोड़ें/हटाएं
+            </button>
+          )}
         </nav>
 
-        {/* Zone 3: Single Primary Action (+ compact mobile Admin link before CTA) */}
+        {/* Zone 3: Primary Cart / Order List CTA */}
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => onChangeView(viewMode === 'admin' ? 'store' : 'admin')}
-            className="md:hidden min-h-[40px] px-2.5 text-xs font-semibold text-zinc-700 hover:text-emerald-800 whitespace-nowrap shrink-0"
-          >
-            {viewMode === 'admin' ? 'स्टोर देखें' : 'रेट अपडेट'}
-          </button>
+          {isAdminUnlocked && (
+            <button
+              type="button"
+              onClick={() => onChangeView(viewMode === 'admin' ? 'store' : 'admin')}
+              className="md:hidden min-h-[40px] px-2.5 text-xs font-bold text-[#FFE500] hover:underline whitespace-nowrap shrink-0"
+            >
+              {viewMode === 'admin' ? 'स्टोर देखें' : 'मेनू बदलें'}
+            </button>
+          )}
           <button
             type="button"
             onClick={onOpenCart}
-            className="min-h-[40px] sm:min-h-[42px] inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[40px] inline-flex items-center gap-2 px-3.5 sm:px-5 py-2 rounded-sm bg-white hover:bg-[#F0F5FF] text-[#2874F0] text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 shadow-xs"
           >
-            <ShoppingBag className="w-4 h-4 shrink-0" />
+            <ShoppingCart className="w-4 h-4 shrink-0" />
             <span>ऑर्डर लिस्ट</span>
             {cartCount > 0 && (
-              <span className="tabular-nums font-bold">({cartCount})</span>
+              <span className="tabular-nums font-bold text-zinc-900 bg-[#FFE500] px-1.5 py-0.5 rounded-xs text-[11px] leading-none">
+                {cartCount}
+              </span>
             )}
           </button>
         </div>

@@ -44,13 +44,13 @@ export interface CategoryOption {
 }
 
 export const STORE_INFO = {
-  name: 'Aneel kerana stor',
+  name: 'अनिल किराना स्टोर',
   type: 'किराना व जनरल स्टोर',
   address: 'Balua me Paramans Gate se 200 meter aage',
   addressHindi: 'बलुआ में परमहंस गेट से 200 मीटर आगे',
   whatsappDisplay: '9082194493',
   whatsappNumber: '919082194493',
-  hours: 'सुबह 7:00 बजे – रात 9:30 बजे (रोज़ाना खुला)',
+  hours: 'सुबह 7:00 बजे – रात 8:00 बजे तक (रोज़ाना खुला)',
 };
 
 export const CATEGORIES: CategoryOption[] = [

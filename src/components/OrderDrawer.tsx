@@ -5,7 +5,7 @@ import {
   MessageCircle,
   Minus,
   Plus,
-  ShoppingBag,
+  ShoppingCart,
   Trash2,
   X,
 } from 'lucide-react';
@@ -63,7 +63,7 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard fallback silently ignored if unavailable
+      // Clipboard fallback silently ignored
     }
   };
 
@@ -71,22 +71,22 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-zinc-950/50 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-zinc-950/55 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="order-drawer-title"
     >
-      <div className="w-full max-w-md bg-white h-full flex flex-col shadow-2xl border-l border-zinc-200">
-        {/* Drawer Header */}
-        <div className="px-5 py-4 border-b border-zinc-200 flex items-center justify-between gap-4">
+      <div className="w-full max-w-md bg-[#F1F3F6] h-full flex flex-col shadow-2xl border-l border-zinc-200">
+        {/* Flipkart Blue Drawer Header */}
+        <div className="px-5 py-4 bg-[#2874F0] text-white flex items-center justify-between gap-4 pt-[max(1rem,env(safe-area-inset-top))]">
           <div className="flex items-center gap-2.5">
-            <ShoppingBag className="w-5 h-5 text-emerald-700 shrink-0" />
+            <ShoppingCart className="w-5 h-5 text-[#FFE500] shrink-0" />
             <div>
-              <h2 id="order-drawer-title" className="text-base font-bold text-zinc-900">
-                आपकी ऑर्डर / पूछताछ लिस्ट
+              <h2 id="order-drawer-title" className="text-base font-bold">
+                मेरी ऑर्डर लिस्ट ({detailedItems.length})
               </h2>
-              <p className="text-xs text-zinc-500">
-                WhatsApp: {STORE_INFO.whatsappDisplay} · ऑनलाइन पेमेंट की ज़रूरत नहीं
+              <p className="text-xs text-white/85">
+                WhatsApp: {STORE_INFO.whatsappDisplay} · ऑनलाइन पेमेंट नहीं
               </p>
             </div>
           </div>
@@ -94,32 +94,32 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
             type="button"
             onClick={onClose}
             aria-label="लिस्ट बंद करें"
-            className="min-h-[44px] min-w-[44px] -mr-2 flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100"
+            className="min-h-[44px] min-w-[44px] -mr-2 flex items-center justify-center rounded-sm text-white/90 hover:text-white hover:bg-white/10"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Drawer Body */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-5">
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3.5">
           {detailedItems.length === 0 ? (
-            <div className="py-12 text-center space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-zinc-100 text-zinc-500 flex items-center justify-center mx-auto">
-                <ShoppingBag className="w-6 h-6" />
+            <div className="p-8 bg-white rounded-sm border border-zinc-200 text-center space-y-4">
+              <div className="w-12 h-12 rounded-full bg-[#F0F5FF] text-[#2874F0] flex items-center justify-center mx-auto">
+                <ShoppingCart className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-base font-semibold text-zinc-900">
-                  आपकी लिस्ट अभी खाली है
+                <p className="text-base font-bold text-zinc-900">
+                  आपकी ऑर्डर लिस्ट खाली है
                 </p>
                 <p className="mt-1 text-sm text-zinc-600">
-                  सामान चुनें या कोई भी सवाल पूछने के लिए नीचे WhatsApp बटन दबाएं।
+                  दुकान से कोई भी सामान जोड़ें या सीधे WhatsApp पर सवाल पूछें।
                 </p>
               </div>
               <a
                 href={buildWhatsAppGeneralUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold"
+                className="min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-sm bg-[#E04F0F] hover:bg-[#C8430A] text-white text-sm font-bold"
               >
                 <MessageCircle className="w-4 h-4" />
                 दुकान पर सीधे सवाल पूछें
@@ -127,14 +127,15 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
             </div>
           ) : (
             <>
-              <div className="divide-y divide-zinc-100 border border-zinc-200 rounded-xl overflow-hidden">
+              {/* Itemized White Card */}
+              <div className="bg-white rounded-sm border border-zinc-200 divide-y divide-zinc-100">
                 {detailedItems.map(({ product, quantity }) => (
-                  <div key={product.id} className="p-3.5 flex items-center gap-3 bg-white">
+                  <div key={product.id} className="p-3.5 flex items-center gap-3">
                     <ProductVisual
                       preset={product.visualPreset}
                       customImage={product.customImage}
                       alt={product.name}
-                      className="w-14 h-12 rounded-lg shrink-0 border border-zinc-100"
+                      className="w-14 h-12 rounded-xs shrink-0 border border-zinc-100"
                     />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-zinc-900 truncate">
@@ -145,12 +146,12 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
                         <strong className="text-zinc-900">₹{product.price * quantity}</strong>
                       </p>
                     </div>
-                    <div className="inline-flex items-center rounded-lg border border-zinc-200 bg-zinc-50 shrink-0">
+                    <div className="inline-flex items-center rounded-sm border border-zinc-300 bg-white shrink-0">
                       <button
                         type="button"
                         onClick={() => onUpdateQuantity(product.id, -1)}
                         aria-label="कम करें"
-                        className="min-h-[38px] min-w-[34px] flex items-center justify-center text-zinc-700 hover:bg-zinc-200/70"
+                        className="min-h-[38px] min-w-[34px] flex items-center justify-center text-zinc-700 hover:bg-zinc-100"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
@@ -161,7 +162,7 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
                         type="button"
                         onClick={() => onUpdateQuantity(product.id, 1)}
                         aria-label="बढ़ाएं"
-                        className="min-h-[38px] min-w-[34px] flex items-center justify-center text-zinc-700 hover:bg-zinc-200/70"
+                        className="min-h-[38px] min-w-[34px] flex items-center justify-center text-zinc-700 hover:bg-zinc-100"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -170,62 +171,74 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
                 ))}
               </div>
 
-              {/* Optional Customer Info */}
-              <div className="space-y-3 pt-1">
-                <p className="text-xs font-semibold text-zinc-700">
-                  अपनी जानकारी लिखें (वैकल्पिक — ज़रूरी नहीं)
+              {/* Customer Details White Card */}
+              <div className="bg-white rounded-sm border border-zinc-200 p-4 space-y-3">
+                <p className="text-xs font-bold text-zinc-600 uppercase tracking-wide">
+                  ग्राहक जानकारी (वैकल्पिक)
                 </p>
                 <input
                   type="text"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="आपका नाम (जैसे: रमेश कुमार)"
-                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-zinc-300 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-700 focus:outline-none"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-sm border border-zinc-300 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#2874F0] focus:outline-none"
                 />
                 <input
                   type="text"
                   value={customerAddress}
                   onChange={(e) => setCustomerAddress(e.target.value)}
                   placeholder="पता या मोहल्ला (जैसे: बलुआ गेट के पास)"
-                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-zinc-300 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-700 focus:outline-none"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-sm border border-zinc-300 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#2874F0] focus:outline-none"
                 />
                 <textarea
                   rows={2}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="कोई सवाल या अतिरिक्त सामान लिखें..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-700 focus:outline-none resize-none"
+                  className="w-full px-3 py-2 rounded-sm border border-zinc-300 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#2874F0] focus:outline-none resize-none"
                 />
+              </div>
+
+              {/* Flipkart Price Details Card */}
+              <div className="bg-white rounded-sm border border-zinc-200 p-4 space-y-2 text-sm">
+                <p className="text-xs font-bold text-zinc-500 pb-2 border-b border-zinc-100">
+                  रेट विवरण (PRICE DETAILS)
+                </p>
+                <div className="flex justify-between text-zinc-700">
+                  <span>चयनित सामान</span>
+                  <span className="tabular-nums font-medium">{detailedItems.length} आइटम</span>
+                </div>
+                <div className="flex justify-between text-zinc-700">
+                  <span>ऑनलाइन पेमेंट</span>
+                  <span className="text-emerald-700 font-semibold">आवश्यक नहीं</span>
+                </div>
+                <div className="pt-2 border-t border-dashed border-zinc-200 flex justify-between text-base font-bold text-zinc-900">
+                  <span>अनुमानित कुल राशि</span>
+                  <span className="tabular-nums">₹{totalAmount}</span>
+                </div>
               </div>
             </>
           )}
         </div>
 
-        {/* Drawer Footer */}
+        {/* Flipkart Orange Bottom Checkout Bar */}
         {detailedItems.length > 0 && (
-          <div className="px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] border-t border-zinc-200 bg-[#FAFAF8] space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-zinc-600">अनुमानित कुल राशि</span>
-              <span className="text-xl font-bold text-zinc-900 tabular-nums">
-                ₹{totalAmount}
-              </span>
-            </div>
-
+          <div className="px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-zinc-200 bg-white space-y-2.5 shadow-lg">
             <a
               href={whatsAppUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold px-4 py-3 transition-colors"
+              className="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-sm bg-[#E04F0F] hover:bg-[#C8430A] text-white text-sm font-bold px-4 py-3 transition-colors"
             >
               <MessageCircle className="w-4 h-4" />
-              WhatsApp पर लिस्ट भेजें
+              WHATSAPP पर ऑर्डर भेजें · ₹{totalAmount}
             </a>
 
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleCopyText}
-                className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 px-3"
+                className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-sm border border-zinc-300 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-700 px-3"
               >
                 {copied ? (
                   <>
@@ -242,7 +255,7 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
               <button
                 type="button"
                 onClick={onClearCart}
-                className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-300 bg-white hover:bg-red-50 hover:text-red-700 hover:border-red-200 text-xs font-medium text-zinc-600 px-3 transition-colors"
+                className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-sm border border-zinc-300 bg-white hover:bg-red-50 hover:text-red-700 hover:border-red-200 text-xs font-semibold text-zinc-600 px-3 transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 साफ़ करें

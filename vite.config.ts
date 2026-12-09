@@ -16,12 +16,12 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png'],
         manifest: {
           id: '/',
-          name: 'Aneel kerana stor',
-          short_name: 'Aneel Store',
+          name: 'अनिल किराना स्टोर',
+          short_name: 'अनिल स्टोर',
           description:
-            'Aneel kerana stor — किराना सामान, ताज़ा रेट, स्टॉक स्थिति और WhatsApp ऑर्डर। बलुआ में परमहंस गेट से 200 मीटर आगे।',
-          theme_color: '#15803D',
-          background_color: '#FAFAF8',
+            'अनिल किराना स्टोर — किराना सामान, ताज़ा रेट, स्टॉक स्थिति और WhatsApp ऑर्डर। बलुआ में परमहंस गेट से 200 मीटर आगे।',
+          theme_color: '#2874F0',
+          background_color: '#F1F3F6',
           display: 'standalone',
           start_url: './',
           scope: './',

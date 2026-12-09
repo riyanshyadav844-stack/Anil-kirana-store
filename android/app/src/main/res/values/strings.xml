@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Aneel kerana stor</string>
-    <string name="title_activity_main">Aneel kerana stor</string>
+    <string name="app_name">अनिल किराना स्टोर</string>
+    <string name="title_activity_main">अनिल किराना स्टोर</string>
     <string name="package_name">com.aneelkeranastor.app</string>
     <string name="custom_url_scheme">com.aneelkeranastor.app</string>
 </resources>

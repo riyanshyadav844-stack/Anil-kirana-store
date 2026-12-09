@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ShoppingBag, WifiOff } from 'lucide-react';
+import { ShoppingCart, WifiOff } from 'lucide-react';
+import { AdminAuthModal } from './components/AdminAuthModal';
 import { AdminPanel } from './components/AdminPanel';
 import { CatalogSection } from './components/CatalogSection';
+import { CategoryStrip } from './components/CategoryStrip';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { OrderDrawer } from './components/OrderDrawer';
@@ -9,10 +11,13 @@ import { PWAInstallModal } from './components/PWAInstallModal';
 import { StoreFooter } from './components/StoreFooter';
 import { INITIAL_PRODUCTS } from './data/initialProducts';
 import { usePWAInstall } from './hooks/usePWAInstall';
-import { CartItem, Product, ViewMode } from './types';
+import { CartItem, CategoryId, Product, ViewMode } from './types';
 
 const PRODUCTS_STORAGE_KEY = 'aneel_kerana_products_v1';
 const CART_STORAGE_KEY = 'aneel_kerana_cart_v1';
+const ADMIN_PIN_STORAGE_KEY = 'anil_owner_pin_v1';
+const ADMIN_UNLOCKED_STORAGE_KEY = 'anil_owner_unlocked_v1';
+const DEFAULT_ADMIN_PIN = '4493';
 
 function loadSavedProducts(): Product[] {
   try {
@@ -39,12 +44,33 @@ function loadSavedCart(): CartItem[] {
   }
 }
 
+function loadSavedPin(): string {
+  try {
+    return localStorage.getItem(ADMIN_PIN_STORAGE_KEY) || DEFAULT_ADMIN_PIN;
+  } catch {
+    return DEFAULT_ADMIN_PIN;
+  }
+}
+
+function loadAdminUnlocked(): boolean {
+  try {
+    return localStorage.getItem(ADMIN_UNLOCKED_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
   const [products, setProducts] = useState<Product[]>(loadSavedProducts);
   const [cart, setCart] = useState<CartItem[]>(loadSavedCart);
   const [viewMode, setViewMode] = useState<ViewMode>('store');
+  const [selectedCategory, setSelectedCategory] = useState<CategoryId>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
+  const [adminPin, setAdminPin] = useState<string>(loadSavedPin);
+  const [isAdminUnlocked, setIsAdminUnlocked] = useState<boolean>(loadAdminUnlocked);
+  const [isAdminAuthOpen, setIsAdminAuthOpen] = useState(false);
   const [isOnline, setIsOnline] = useState(
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
@@ -66,6 +92,17 @@ export default function App() {
       // Ignore storage errors
     }
   }, [cart]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('admin') === '1' || window.location.hash === '#admin') {
+      if (isAdminUnlocked) {
+        setViewMode('admin');
+      } else {
+        setIsAdminAuthOpen(true);
+      }
+    }
+  }, [isAdminUnlocked]);
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
@@ -158,22 +195,68 @@ export default function App() {
     setProducts(INITIAL_PRODUCTS);
   };
 
+  const handleOpenAdmin = () => {
+    if (isAdminUnlocked) {
+      setViewMode('admin');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      setIsAdminAuthOpen(true);
+    }
+  };
+
+  const handleAdminUnlockSuccess = () => {
+    setIsAdminUnlocked(true);
+    try {
+      localStorage.setItem(ADMIN_UNLOCKED_STORAGE_KEY, 'true');
+    } catch {
+      // Ignore storage errors
+    }
+    setIsAdminAuthOpen(false);
+    setViewMode('admin');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleLockAdmin = () => {
+    setIsAdminUnlocked(false);
+    try {
+      localStorage.removeItem(ADMIN_UNLOCKED_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    setViewMode('store');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleChangePin = (newPin: string) => {
+    setAdminPin(newPin);
+    try {
+      localStorage.setItem(ADMIN_PIN_STORAGE_KEY, newPin);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
   const handleOpenInstall = () => {
     setIsInstallModalOpen(true);
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAF8] text-zinc-900">
+    <div className="min-h-screen flex flex-col bg-[#F1F3F6] text-zinc-900">
       <Header
         viewMode={viewMode}
+        isAdminUnlocked={isAdminUnlocked}
         onChangeView={(mode) => {
-          setViewMode(mode);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          if (mode === 'admin') {
+            handleOpenAdmin();
+          } else {
+            setViewMode('store');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
         }}
+        onRequestAdminUnlock={handleOpenAdmin}
         cartCount={totalItems}
         onOpenCart={() => setIsCartOpen(true)}
         onOpenInstall={handleOpenInstall}
-        isInstalled={isInstalled}
       />
 
       {!isOnline && (
@@ -185,15 +268,26 @@ export default function App() {
 
       {viewMode === 'store' ? (
         <main className="flex-1">
+          <CategoryStrip
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+          />
           <HeroSection
             onBrowseCatalog={() =>
               document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' })
             }
             onOpenInstall={handleOpenInstall}
-            isInstalled={isInstalled}
           />
           <CatalogSection
             products={products}
+            selectedCategory={selectedCategory}
+            searchQuery={searchQuery}
+            onResetFilters={() => {
+              setSelectedCategory('all');
+              setSearchQuery('');
+            }}
             cartQuantities={cartQuantities}
             onAddToCart={handleAddToCart}
             onUpdateQuantity={handleUpdateQuantity}
@@ -211,30 +305,28 @@ export default function App() {
               setViewMode('store');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
+            onChangePin={handleChangePin}
+            onLockAdmin={handleLockAdmin}
           />
         </div>
       )}
 
       <StoreFooter
-        onOpenAdmin={() => {
-          setViewMode('admin');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        onOpenAdmin={handleOpenAdmin}
         onOpenInstall={handleOpenInstall}
-        isInstalled={isInstalled}
         viewMode={viewMode}
       />
 
-      {/* Slim Mobile Bottom Sticky Order Bar (only shown when items added, well under 15% mobile height cap) */}
+      {/* Slim Mobile Bottom Sticky Order Bar */}
       {viewMode === 'store' && totalItems > 0 && (
-        <div className="sm:hidden fixed bottom-0 left-0 right-0 z-30 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white/95 backdrop-blur-md border-t border-zinc-200">
+        <div className="sm:hidden fixed bottom-0 left-0 right-0 z-30 px-3 pt-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] bg-white/95 backdrop-blur-md border-t border-zinc-200 shadow-lg">
           <button
             type="button"
             onClick={() => setIsCartOpen(true)}
-            className="w-full min-h-[46px] px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white flex items-center justify-between text-sm font-semibold shadow-sm"
+            className="w-full min-h-[46px] px-4 rounded-sm bg-[#E04F0F] hover:bg-[#C8430A] text-white flex items-center justify-between text-sm font-bold"
           >
             <span className="inline-flex items-center gap-2 tabular-nums">
-              <ShoppingBag className="w-4 h-4" />
+              <ShoppingCart className="w-4 h-4" />
               {totalItems} सामान · ₹{totalAmount}
             </span>
             <span>लिस्ट देखें →</span>
@@ -258,6 +350,13 @@ export default function App() {
         isInstalled={isInstalled}
         isIOS={isIOS}
         onTriggerNativeInstall={install}
+      />
+
+      <AdminAuthModal
+        isOpen={isAdminAuthOpen}
+        onClose={() => setIsAdminAuthOpen(false)}
+        expectedPin={adminPin}
+        onSuccess={handleAdminUnlockSuccess}
       />
     </div>
   );
